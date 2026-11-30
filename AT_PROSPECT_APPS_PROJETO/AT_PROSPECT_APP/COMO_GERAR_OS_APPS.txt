@@ -1,0 +1,27 @@
+AT PROSPECT — GERAR O APP DE CELULAR (.apk) E DE PC (.exe), SEM NETLIFY
+
+Esta pasta já contém o app completo embutido. O GitHub (grátis) compila os dois arquivos para você.
+O login continua no seu Supabase e o Worker V8 do Cloudflare continua necessário (ele já aceita estes apps).
+
+PASSO A PASSO
+1. Crie uma conta grátis em github.com e depois um repositório novo (pode ser Privado).
+2. Em "Add file > Upload files", arraste TODO o conteúdo desta pasta, incluindo a pasta oculta .github, e confirme em "Commit changes".
+   Se o GitHub não enviar a .github: clique em "Add file > Create new file", digite  .github/workflows/build.yml  como nome e cole o conteúdo de build-workflow.yml.
+3. Abra a aba "Actions" > "Gerar apps AT PROSPECT" > "Run workflow". (Ele também roda sozinho após o envio.) Leva de 10 a 15 minutos.
+4. Quando ficar verde, abra a execução e, em "Artifacts", baixe:
+   - AT-PROSPECT-Android  (zip com AT-PROSPECT.apk, para o celular Android)
+   - AT-PROSPECT-Windows  (zip com AT-PROSPECT-Setup-8.0.0.exe, para o PC)
+   Se ficar vermelho, abra o job com erro e me envie o texto do log.
+
+INSTALAR
+- Android: envie o .apk ao celular e abra. Permita "instalar apps desconhecidos" para o app que o abriu. Se o Play Protect avisar, toque em "Instalar mesmo assim".
+- Windows: execute o Setup .exe. Se o SmartScreen avisar, clique em "Mais informações" > "Executar assim mesmo" (o app não tem assinatura paga).
+- Para atualizar: gere de novo e reinstale por cima.
+
+O QUE FUNCIONA
+- Celular: telas, busca, funil, AT Connect e chat com não lidas. Exportações abrem a folha de compartilhar para salvar o arquivo. Avisos do navegador não existem no app Android.
+- PC: janela própria, ícone na área de trabalho, links externos abrem no navegador.
+
+LIMITES
+- Cadastro novo e "esqueci a senha" enviam um link de e-mail para a URL configurada no Supabase (Authentication > URL Configuration). Esses links não abrem dentro do app; peça ao administrador para criar ou redefinir contas pelo painel do Supabase, ou mantenha o site antigo no ar só para isso.
+- iPhone: app instalável exige Mac e conta Apple Developer paga; não é possível gerar aqui.

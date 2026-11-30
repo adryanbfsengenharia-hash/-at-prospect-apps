@@ -1,0 +1,25 @@
+/* AT PROSPECT V8 — camada de aplicativo (celular + PC) */
+html{-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid #8b5cf6;outline-offset:2px}
+.at-unread{margin-left:auto;min-width:19px;height:19px;padding:0 6px;border-radius:99px;background:#ef4444;color:#fff;font:800 11px/19px Inter,Segoe UI,Arial,sans-serif;text-align:center;flex:0 0 auto}
+.at-chat-thread .at-unread{background:#6d28d9}
+#atOffline{position:fixed;left:50%;top:10px;transform:translate(-50%,-150%);z-index:2000;max-width:min(92vw,520px);padding:9px 14px;border-radius:12px;background:#1f1630;color:#fff;border:1px solid #4c3b65;font:600 12px/1.4 Inter,Segoe UI,Arial,sans-serif;box-shadow:0 10px 30px #0004;transition:transform .25s ease;pointer-events:none}
+#atOffline.show{transform:translate(-50%,0)}
+#atTabbar{display:none}
+@media(max-width:700px){
+ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ .side{padding-top:calc(13px + env(safe-area-inset-top))}
+ input,select,textarea{font-size:16px!important}
+ .btn{min-height:40px}
+ #atTabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:850;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#17121fee;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid #2b2336}
+ #atTabbar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:0;border-radius:12px;background:transparent;color:#a99fbd;font:600 11px/1.2 Inter,Segoe UI,Arial,sans-serif}
+ #atTabbar button i{font-style:normal;font-size:18px;line-height:1.1}
+ #atTabbar button.on{color:#fff;background:#6d28d933}
+ #atTabbar .at-unread{position:absolute;top:2px;right:calc(50% - 28px);margin:0;min-width:17px;height:17px;font-size:10px;line-height:17px}
+ #bfsPwaInstall{bottom:calc(80px + env(safe-area-inset-bottom))!important}
+ .at-chat-messages{max-height:48vh}
+}
+body:has(#authGate:not(.hidden)) #atTabbar{display:none}
+
+.at-native #bfsPwaInstall{display:none!important}

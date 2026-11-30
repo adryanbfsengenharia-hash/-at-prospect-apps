@@ -1,0 +1,11 @@
+{
+  "appId": "com.at.prospect",
+  "appName": "AT PROSPECT",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#100b18"
+  }
+}
