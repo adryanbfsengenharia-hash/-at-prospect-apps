@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light" data-role="">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<meta name="theme-color" content="#6D28D9"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="AT PROSPECT"/>
+<link rel="manifest" href="/manifest.webmanifest"/>
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"/>
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"/>
+<title>AT PROSPECT | Inteligência Comercial</title>
+<script>
+/* Aplica tema e preferências ANTES de desenhar a tela (evita "piscada" branca no modo escuro). */
+(function(){try{var h=document.documentElement,g=function(k){return localStorage.getItem(k)};
+var p=g('at_theme')||'auto',d=p==='dark'||(p==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+h.setAttribute('data-theme',d?'dark':'light');h.setAttribute('data-theme-pref',p);
+if(g('at_mono')==='1')h.setAttribute('data-mono','1');
+var f=g('at_font');if(f==='large'||f==='xl')h.setAttribute('data-font',f);
+if(g('at_side')==='1'&&innerWidth>900)h.setAttribute('data-side','collapsed');
+var m=document.querySelector('meta[name=theme-color]');if(m&&d)m.setAttribute('content','#0c0911');
+}catch(e){}})();
+</script>
+<link rel="stylesheet" href="/at-ui.css"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Pular para o conteúdo</a>
+<div class="offline-bar" role="status" aria-live="polite"><svg class="ic"><use href="#i-alert"/></svg><span>Sem internet. Você pode consultar os dados já carregados; salvar e pesquisar exigem conexão.</span></div>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+<symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="m12 12 5.5-5.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.7 5.5-4.7s4.9 1.7 5.5 4.7"/><circle cx="17" cy="9.5" r="2.4"/><path d="M16.5 14.4c2.4.1 4 1.5 4.5 4"/></symbol>
+<symbol id="i-building" viewBox="0 0 24 24"><path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h7A1.5 1.5 0 0 1 15 5.5V20"/><path d="M15 9.5h2.5A1.5 1.5 0 0 1 19 11v9"/><path d="M3.5 20h17"/><path d="M8.5 8h3M8.5 11.5h3M8.5 15h3"/></symbol>
+<symbol id="i-kanban" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="5" height="15" rx="1.2"/><rect x="10.5" y="4.5" width="5" height="10" rx="1.2"/><rect x="17.5" y="4.5" width="3" height="6" rx="1"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12.5a7.5 7.5 0 0 1-10.9 6.7L4 20.5l1.4-4.4A7.5 7.5 0 1 1 20 12.5z"/></symbol>
+<symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M4 10v4h3l7 4V6L7 10H4z"/><path d="M17.5 9a4 4 0 0 1 0 6"/></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m11 3.5 1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7z"/><path d="m18.5 15.5.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><rect x="7.5" y="11" width="3" height="6" rx=".6"/><rect x="12.5" y="7" width="3" height="10" rx=".6"/><rect x="17.5" y="13" width="2" height="4" rx=".6"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v13"/><path d="m3.5 13.5 3.5 3.5 3.5-3.5"/><path d="M17 20V7"/><path d="m13.5 10.5 3.5-3.5 3.5 3.5"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1.1.9-1.1 1.7"/><circle cx="12" cy="16.8" r=".7" fill="currentColor"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11.5" rx="1.8"/><path d="M9 20h6M12 16v4"/></symbol>
+<symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+<symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+<symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></symbol>
+<symbol id="i-panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5"/><path d="m7.5 9 4.5-4.5L16.5 9"/><path d="M5 19.5h14"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 4h3L11 8l-2 1.3a10 10 0 0 0 5.7 5.7L16 13l4 1.5v3a2 2 0 0 1-2 2A14 14 0 0 1 4.5 6a2 2 0 0 1 2-2z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+<symbol id="i-external" viewBox="0 0 24 24"><path d="M13.5 5.5h5v5"/><path d="m18.5 5.5-7.5 7.5"/><path d="M17 14v3.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5 17.5v-9A1.5 1.5 0 0 1 6.5 7H10"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="m4.5 19.5 1-4 10-10a2 2 0 0 1 3 3l-10 10z"/><path d="m14.5 6.5 3 3"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M9.5 7V5h5v2"/><path d="m6.5 7 .8 12a1.5 1.5 0 0 0 1.5 1.4h6.4a1.5 1.5 0 0 0 1.5-1.4L17.5 7"/><path d="M10 11v6M14 11v6"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17" r=".7" fill="currentColor"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".7" fill="currentColor"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.4 5 5.4.7-4 3.7 1 5.3L12 16l-4.8 2.7 1-5.3-4-3.7 5.4-.7z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.6 3.5 5.5 3.5 8.5S14.6 17.9 12 20.5C9.4 17.9 8.5 15 8.5 12S9.4 6.1 12 3.5z"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4.5H6.5A1.5 1.5 0 0 0 5 6v12a1.5 1.5 0 0 0 1.5 1.5H10"/><path d="m14.5 8 4.5 4-4.5 4"/><path d="M19 12H9.5"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16l-6 7.5V19l-4-2v-3.5z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 1 0-13 0c0 5.4 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7 4.5 11.5 9 16"/><path d="M5 11.5h9a5 5 0 0 1 0 8h-3"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.5 4.5V9H15"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3.5 7 2.5v5.5c0 4.2-2.9 7.3-7 9-4.1-1.7-7-4.8-7-9V6z"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 6l-3 12"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M20.5 4 3.5 11l6.5 2.5L12.5 20z"/><path d="M10 13.5 20.5 4"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+<symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v13.5H6.5A1.5 1.5 0 0 0 5 19z"/><path d="M5 19a1.5 1.5 0 0 0 1.5 1.5H19V17.5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+<symbol id="i-whats" viewBox="0 0 24 24"><path d="M20 11.8a8 8 0 0 1-11.7 7.1L4 20l1.2-4.1A8 8 0 1 1 20 11.8z"/><path d="M9.2 8.8c.2 2.4 2.7 5 5.5 5.6l1.1-1.2-1.8-1-.9.6a4 4 0 0 1-1.9-1.9l.6-.9-1-1.8z"/></symbol>
+</defs></svg>
+<div class="auth-gate" id="authGate" role="dialog" aria-modal="true" aria-labelledby="authHeading">
+<div class="auth-layout">
+<aside class="auth-visual">
+  <div class="auth-brand"><img src="/icons/at-logo.svg" alt="" width="44" height="44"/><div><b>AT PROSPECT</b><span>Inteligência comercial</span></div></div>
+  <div class="auth-copy">
+    <h2>Transforme oportunidades em <em>negócios.</em></h2>
+    <p>Encontre empresas, organize os decisores e acompanhe cada relacionamento comercial em um só lugar.</p>
+  </div>
+  <div class="auth-points">
+    <div><svg class="ic lg"><use href="#i-search"/></svg><span><b>Encontre empresas</b><small>Pesquise por cidade e segmento em fontes públicas.</small></span></div>
+    <div><svg class="ic lg"><use href="#i-user"/></svg><span><b>Conheça quem decide</b><small>Cadastre contatos e registre cada conversa.</small></span></div>
+    <div><svg class="ic lg"><use href="#i-kanban"/></svg><span><b>Acompanhe o funil</b><small>Veja em que etapa está cada oportunidade.</small></span></div>
+  </div>
+</aside>
+<div class="auth-card">
+  <h1 id="authHeading">Entre na sua conta</h1>
+  <p class="auth-intro" id="authIntro">Use seu e-mail corporativo e sua senha para acessar o AT PROSPECT.</p>
+
+  <div class="auth-grid hidden" id="authSetupBox">
+    <div><label for="authSbUrl">URL do projeto Supabase</label><input autocomplete="url" id="authSbUrl" placeholder="https://seu-projeto.supabase.co"/></div>
+    <div><label for="authSbKey">Chave pública (publishable / anon)</label><input autocomplete="off" id="authSbKey" placeholder="sb_publishable_... ou eyJ..."/></div>
+    <button class="btn primary auth-submit" type="button" onclick="connectSupabaseFromGate()">Conectar projeto</button>
+  </div>
+
+  <div id="authLoginBox">
+    <form id="authLoginForm" class="auth-grid" onsubmit="event.preventDefault();signInBfs();">
+      <div><label for="authEmail">E-mail</label><input autocomplete="username" id="authEmail" placeholder="voce@empresa.com.br" type="email" required/></div>
+      <div><label for="authPassword">Senha</label>
+        <div class="auth-password-wrap"><input autocomplete="current-password" id="authPassword" placeholder="Digite sua senha" type="password" required/><button type="button" class="auth-toggle" onclick="toggleAuthPassword()" aria-label="Mostrar ou ocultar a senha">Mostrar</button></div>
+        <span class="hint hidden" id="authCaps">A tecla Caps Lock está ativada.</span>
+      </div>
+      <button type="submit" class="btn primary auth-submit" id="authLoginSubmit">Entrar</button>
+    </form>
+    <div class="auth-secondary-actions"><button class="auth-text-button" type="button" onclick="showForgotPassword()">Esqueci minha senha</button><button class="auth-text-button" type="button" onclick="showCloudSignup()">Solicitar acesso</button></div>
+    <div class="auth-setup-link hidden" id="authDevTools"><span class="dev-tag"><svg class="ic"><use href="#i-code"/></svg>Desenvolvedor</span>
+      <div class="auth-secondary-actions"><button class="auth-text-button" type="button" onclick="showCloudConfig()">Configurar conexão do ambiente</button><button class="auth-text-button" type="button" onclick="enterLocalDemo()">Abrir demonstração local</button></div></div>
+  </div>
+
+  <div class="hidden" id="authSignupBox">
+    <form id="authSignupForm" class="auth-grid" onsubmit="event.preventDefault();signUpBfs();">
+      <div><label for="authFullName">Nome completo</label><input id="authFullName" autocomplete="name" placeholder="Seu nome completo" required/></div>
+      <div><label for="authArea">Área / departamento</label><input id="authArea" placeholder="Ex.: Comercial, Engenharia, Administrativo" required/></div>
+      <div><label for="authSignupEmail">E-mail corporativo</label><input id="authSignupEmail" autocomplete="email" placeholder="voce@empresa.com.br" type="email" required/></div>
+      <div><label for="authSignupPassword">Criar senha</label><input id="authSignupPassword" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" type="password" minlength="8" required/></div>
+      <div><label for="authSignupPasswordConfirm">Confirmar senha</label><input id="authSignupPasswordConfirm" autocomplete="new-password" placeholder="Digite a senha novamente" type="password" minlength="8" required/></div>
+      <button type="submit" class="btn primary auth-submit" id="authSignupSubmit">Solicitar acesso</button>
+    </form>
+    <div class="auth-secondary-actions"><span class="subtle">Já tem uma conta?</span><button class="auth-text-button" type="button" onclick="showCloudLogin()">Voltar ao login</button></div>
+    <p class="subtle auth-local-note">Novos cadastros ficam pendentes até o administrador aprovar. Depois da aprovação, é só entrar com o e-mail e a senha criados aqui.</p>
+  </div>
+
+  <div class="hidden" id="authForgotBox">
+    <form class="auth-grid" onsubmit="event.preventDefault();resetPasswordBfs();">
+      <div><label for="authForgotEmail">E-mail cadastrado</label><input id="authForgotEmail" autocomplete="email" placeholder="voce@empresa.com.br" type="email" required/></div>
+      <button type="submit" class="btn primary auth-submit">Enviar link de recuperação</button>
+    </form>
+    <div class="auth-secondary-actions"><span class="subtle">Lembrou a senha?</span><button class="auth-text-button" type="button" onclick="showCloudLogin()">Voltar ao login</button></div>
+  </div>
+
+  <div class="hidden" id="authRecoveryBox">
+    <form class="auth-grid" onsubmit="event.preventDefault();completePasswordRecovery();">
+      <div><label for="authNewPassword">Nova senha</label><input id="authNewPassword" autocomplete="new-password" type="password" minlength="8" placeholder="Mínimo de 8 caracteres" required/></div>
+      <div><label for="authNewPasswordConfirm">Confirmar nova senha</label><input id="authNewPasswordConfirm" autocomplete="new-password" type="password" minlength="8" placeholder="Digite novamente" required/></div>
+      <button type="submit" class="btn primary auth-submit">Salvar nova senha</button>
+    </form>
+  </div>
+
+  <div class="auth-status" id="authStatus" role="status" aria-live="polite">Entre com seu e-mail e senha. Novos acessos precisam ser aprovados pelo administrador.</div>
+  <p class="subtle auth-local-note">Acesso individual e seguro. Você vê os dados conforme as permissões do seu perfil.</p>
+</div>
+</div>
+<button class="icon-btn auth-theme" id="authThemeBtn" type="button" aria-label="Alternar tema claro e escuro" data-at-theme-toggle><svg class="ic"><use href="#i-moon"/></svg></button>
+</div>
+<div class="app" id="app">
+<aside class="side" id="side" aria-label="Menu principal">
+  <div class="side-head">
+    <a class="brand" href="#dashboard" aria-label="AT PROSPECT — ir para a visão geral"><span class="brand-mark" aria-hidden="true">AT</span><span class="brand-text"><b>AT PROSPECT</b><small>Inteligência comercial</small></span></a>
+    <button class="icon-btn" id="sideCollapse" type="button" aria-label="Recolher menu lateral" data-tip="Recolher menu (Ctrl+B)"><svg class="ic"><use href="#i-panel"/></svg></button>
+  </div>
+  <nav class="nav" id="nav" aria-label="Seções do aplicativo">
+    <div class="nav-group">
+      <div class="nav-title">Início</div>
+      <button type="button" data-page="dashboard" data-tip="Seu dia em um relance: retornos, números e prioridades"><svg class="ic"><use href="#i-home"/></svg><span class="nav-label">Visão geral</span><span class="nav-badge warn" data-badge="dashboard"></span></button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">Prospectar</div>
+      <button type="button" data-page="search" data-tip="Encontre empresas por cidade e segmento"><svg class="ic"><use href="#i-search"/></svg><span class="nav-label">Pesquisar empresas</span></button>
+      <button type="button" data-page="radar" data-tip="Notícias públicas que indicam obras e expansões"><svg class="ic"><use href="#i-radar"/></svg><span class="nav-label">Radar de oportunidades</span></button>
+      <button type="button" data-page="linkedin" data-tip="Quem decide em cada empresa (AT Connect)"><svg class="ic"><use href="#i-user"/></svg><span class="nav-label">Decisores</span></button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">Carteira</div>
+      <button type="button" data-page="leads" data-tip="Sua carteira de empresas e contatos"><svg class="ic"><use href="#i-building"/></svg><span class="nav-label">Empresas</span></button>
+      <button type="button" data-page="pipeline" data-tip="Acompanhe cada oportunidade por etapa"><svg class="ic"><use href="#i-kanban"/></svg><span class="nav-label">Funil comercial</span></button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">Equipe</div>
+      <button type="button" data-page="chat" data-tip="Converse com colegas e grupos"><svg class="ic"><use href="#i-chat"/></svg><span class="nav-label">Chat da equipe</span></button>
+      <button type="button" data-page="announcements" data-tip="Comunicados da empresa"><svg class="ic"><use href="#i-megaphone"/></svg><span class="nav-label">Avisos</span></button>
+      <button type="button" data-page="assistant" data-tip="Tire dúvidas e prepare tarefas com IA"><svg class="ic"><use href="#i-sparkles"/></svg><span class="nav-label">Assistente AT</span></button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-title">Gestão</div>
+      <button type="button" data-page="reports" data-tip="Números e desempenho da carteira"><svg class="ic"><use href="#i-chart"/></svg><span class="nav-label">Relatórios</span></button>
+      <button type="button" data-page="import" data-tip="Traga planilhas, exporte dados e faça backup"><svg class="ic"><use href="#i-swap"/></svg><span class="nav-label">Importar e exportar</span></button>
+      <button type="button" data-page="profiles" data-tip="Quem está na equipe e o que cada um pode fazer"><svg class="ic"><use href="#i-users"/></svg><span class="nav-label">Equipe e acessos</span><span class="nav-badge warn admin-only" data-badge="profiles"></span></button>
+      <button type="button" data-page="settings" data-tip="Aparência, atalhos e preferências"><svg class="ic"><use href="#i-sliders"/></svg><span class="nav-label">Configurações</span></button>
+      <button type="button" data-page="help" data-tip="Como usar cada ferramenta"><svg class="ic"><use href="#i-help"/></svg><span class="nav-label">Ajuda</span></button>
+    </div>
+  </nav>
+  <div class="side-foot">
+    <div class="sf-row"><span class="dotlive off" id="sideDot"></span><span class="txt" id="sideMode">Modo local deste navegador</span></div>
+    <button type="button" id="sideShortcuts" data-tip="Atalhos de teclado (?)"><svg class="ic"><use href="#i-keyboard"/></svg><span class="txt">Atalhos de teclado</span></button>
+    <div class="ver" id="sideVersion">AT PROSPECT V9</div>
+  </div>
+</aside>
+<div class="side-backdrop" id="sideBackdrop"></div>
+
+<div class="main" id="mainWrap">
+<header class="top">
+  <button class="icon-btn top-menu" id="topMenu" type="button" aria-label="Abrir menu" aria-controls="side" aria-expanded="false"><svg class="ic lg"><use href="#i-menu"/></svg></button>
+  <div class="crumb"><span class="crumb-group" id="crumbGroup">Início</span><svg class="ic"><use href="#i-chev-right"/></svg><b id="crumb">Visão geral</b></div>
+  <div class="top-spacer"></div>
+  <button class="search-trigger" id="openPalette" type="button" aria-label="Buscar empresas, telas e comandos" aria-haspopup="dialog"><svg class="ic"><use href="#i-search"/></svg><span>Buscar empresas, telas e comandos</span><kbd class="kbd-hint" data-kbd="mod+K">Ctrl K</kbd></button>
+  <div class="top-actions">
+    <div class="menu-wrap writer-only">
+      <button class="btn primary small" id="quickAdd" type="button" aria-haspopup="menu" aria-expanded="false"><svg class="ic"><use href="#i-plus"/></svg><span>Novo</span></button>
+      <div class="menu hidden" id="quickMenu" role="menu" aria-label="Criar novo">
+        <button role="menuitem" type="button" data-act="new-lead"><svg class="ic"><use href="#i-building"/></svg>Nova empresa<span class="kbd"><kbd>N</kbd></span></button>
+        <button role="menuitem" type="button" data-act="go-search"><svg class="ic"><use href="#i-search"/></svg>Pesquisar empresas</button>
+        <button role="menuitem" type="button" data-act="new-contact"><svg class="ic"><use href="#i-user"/></svg>Novo decisor</button>
+        <button role="menuitem" type="button" data-act="go-radar"><svg class="ic"><use href="#i-radar"/></svg>Buscar notícias no radar</button>
+      </div>
+    </div>
+    <span id="cloudModeChip" class="cloud-chip local">Demonstração local</span>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Alternar tema claro e escuro" data-tip="Alternar tema (T)" data-at-theme-toggle><svg class="ic"><use href="#i-moon"/></svg></button>
+    <div class="menu-wrap">
+      <button class="icon-btn" id="bellBtn" type="button" aria-label="Notificações" aria-haspopup="true" aria-expanded="false" data-tip="Notificações"><svg class="ic"><use href="#i-bell"/></svg><span class="count" id="bellCount"></span></button>
+      <div class="menu menu-notif hidden" id="bellMenu" aria-label="Notificações"><header><b>Notificações</b><button class="btn ghost small" type="button" data-act="go-leads-late">Ver retornos</button></header><div class="notif-list" id="notifList"></div></div>
+    </div>
+    <button class="icon-btn hide-sm" id="helpBtn" type="button" aria-label="Ajuda sobre esta tela" data-tip="Ajuda desta tela"><svg class="ic"><use href="#i-help"/></svg></button>
+    <div class="menu-wrap">
+      <button class="user-btn" id="userBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Menu da conta"><span class="avatar" id="topAvatar">A</span><span class="user-meta"><b id="topUserName">Equipe comercial</b><small id="topUserRole">Demonstração</small></span><svg class="ic hide-sm"><use href="#i-chev-down"/></svg></button>
+      <div class="menu hidden" id="userMenu" role="menu" aria-label="Conta">
+        <div class="menu-head"><b id="menuName">Equipe comercial</b><small id="menuEmail"></small></div>
+        <hr/>
+        <div class="menu-label">Tema</div>
+        <div class="seg" role="group" aria-label="Tema"><button type="button" data-theme-set="light" aria-pressed="false"><svg class="ic"><use href="#i-sun"/></svg>Claro</button><button type="button" data-theme-set="dark" aria-pressed="false"><svg class="ic"><use href="#i-moon"/></svg>Escuro</button><button type="button" data-theme-set="auto" aria-pressed="false"><svg class="ic"><use href="#i-monitor"/></svg>Auto</button></div>
+        <hr/>
+        <button role="menuitem" type="button" data-go="profiles"><svg class="ic"><use href="#i-user"/></svg>Meu perfil e foto</button>
+        <button role="menuitem" type="button" data-go="settings"><svg class="ic"><use href="#i-sliders"/></svg>Configurações</button>
+        <button role="menuitem" type="button" data-act="shortcuts"><svg class="ic"><use href="#i-keyboard"/></svg>Atalhos de teclado<span class="kbd"><kbd>?</kbd></span></button>
+        <button role="menuitem" type="button" data-act="tour"><svg class="ic"><use href="#i-play"/></svg>Fazer o tour guiado</button>
+        <button role="menuitem" type="button" data-go="help"><svg class="ic"><use href="#i-book"/></svg>Central de ajuda</button>
+        <hr/>
+        <button role="menuitem" class="danger" id="signOutBtn" type="button" onclick="signOutBfs()" style="display:none"><svg class="ic"><use href="#i-logout"/></svg>Sair da conta</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main class="content" id="main" tabindex="-1">
+<!-- ============ VISÃO GERAL ============ -->
+<section id="page-dashboard" class="page" aria-labelledby="dashTitle">
+  <div class="hello">
+    <div>
+      <h1 id="dashTitle"><span id="helloGreeting">Olá</span>, <span id="helloName">equipe</span></h1>
+      <p id="helloSummary">Preparando o resumo do seu dia…</p>
+    </div>
+    <div class="quick writer-only">
+      <button class="btn primary" type="button" onclick="go('search')"><svg class="ic"><use href="#i-search"/></svg>Pesquisar empresas</button>
+      <button class="btn" type="button" onclick="openLead()"><svg class="ic"><use href="#i-plus"/></svg>Nova empresa</button>
+      <button class="btn" type="button" onclick="go('pipeline')"><svg class="ic"><use href="#i-kanban"/></svg>Abrir funil</button>
+    </div>
+  </div>
+
+  <div id="gettingStarted" class="hidden" style="margin-bottom:16px"></div>
+
+  <div class="kpis">
+    <button class="kpi" type="button" onclick="go('leads')" aria-label="Empresas na carteira: ver lista"><span class="l">Empresas na carteira</span><svg class="ic"><use href="#i-building"/></svg><b class="v" id="s-total">0</b><span class="s" id="storageCaption">Na sua base local</span></button>
+    <button class="kpi" type="button" onclick="go('leads');AT.leadsChip('alta')" aria-label="Alta prioridade: ver lista"><span class="l">Alta prioridade</span><svg class="ic"><use href="#i-star"/></svg><b class="v" id="s-high">0</b><span class="s">Pontuação 85 ou mais</span></button>
+    <button class="kpi" type="button" onclick="go('pipeline')" aria-label="Em negociação: abrir funil"><span class="l">Em negociação</span><svg class="ic"><use href="#i-kanban"/></svg><b class="v" id="s-neg">0</b><span class="s">Negociação e proposta enviada</span></button>
+    <button class="kpi" type="button" onclick="go('reports')" aria-label="Clientes convertidos: ver relatórios"><span class="l">Clientes convertidos</span><svg class="ic"><use href="#i-check-circle"/></svg><b class="v" id="s-won">0</b><span class="s" id="kpiConv">Taxa de conversão</span></button>
+  </div>
+
+  <div class="dash-grid">
+    <section class="panel today c7" aria-labelledby="todayH">
+      <div class="panel-head"><div><h2 id="todayH">Seu dia</h2><p id="todaySub">Retornos atrasados e agendados para os próximos dias.</p></div><button class="btn small" type="button" onclick="go('leads');AT.leadsChip('retorno')">Ver todos</button></div>
+      <div id="followups"></div>
+    </section>
+    <section class="panel c5" aria-labelledby="funH">
+      <div class="panel-head"><div><h2 id="funH">Funil em números</h2><p>Quantas empresas estão em cada etapa.</p></div><button class="btn small" type="button" onclick="go('pipeline')">Abrir funil</button></div>
+      <div id="dashFunnel"></div>
+    </section>
+    <section class="panel c4" aria-labelledby="priH">
+      <div class="panel-head"><div><h2 id="priH">Empresas prioritárias</h2><p>As seis com maior pontuação.</p></div></div>
+      <div id="priority"></div>
+    </section>
+    <section class="panel c4" aria-labelledby="segH">
+      <div class="panel-head"><div><h2 id="segH">Por segmento</h2><p>Onde está concentrada a carteira.</p></div></div>
+      <div id="segments"></div>
+    </section>
+    <section class="panel c4" aria-labelledby="recH">
+      <div class="panel-head"><div><h2 id="recH">Atividade recente</h2><p>O que a equipe registrou por último.</p></div></div>
+      <div id="recent"></div>
+    </section>
+    <div class="callout c12" id="trustNote"><svg class="ic"><use href="#i-info"/></svg><div class="grow"><b>Antes de abordar uma empresa:</b> confirme o contato na fonte oficial. A pontuação é uma triagem para ajudar a priorizar, não uma previsão de contratação, e os dados de fontes públicas podem estar desatualizados.</div><button class="btn ghost small x" type="button" data-dismiss="trustNote" aria-label="Dispensar aviso"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  </div>
+</section>
+
+<!-- ============ EMPRESAS ============ -->
+<section id="page-leads" class="page hidden" aria-labelledby="leadsTitle">
+  <div class="page-head">
+    <div><h1 id="leadsTitle">Empresas</h1><p class="page-sub">Sua carteira. Procure, filtre e atualize a etapa de cada empresa. Clique no nome para ver os detalhes.</p></div>
+    <div class="page-actions">
+      <button class="btn" type="button" onclick="exportCSV()"><svg class="ic"><use href="#i-download"/></svg>Exportar CSV</button>
+      <button class="btn primary writer-only" type="button" onclick="openLead()"><svg class="ic"><use href="#i-plus"/></svg>Nova empresa</button>
+      <button class="icon-btn help-btn" type="button" data-help="leads" aria-label="Como usar esta tela"><svg class="ic"><use href="#i-help"/></svg></button>
+    </div>
+  </div>
+  <div class="leads-top">
+    <div class="input-icon"><svg class="ic"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Buscar por empresa, cidade, contato, responsável…" oninput="AT.leadsReset()" aria-label="Buscar na carteira" autocomplete="off"/></div>
+    <select id="fsegment" onchange="AT.leadsReset()" aria-label="Filtrar por segmento"><option value="">Todos os segmentos</option><option>Shopping centers</option><option>Construtoras</option><option>Supermercados</option><option>Varejo</option><option>Restaurantes e franquias</option><option>Logística</option><option>Saúde</option><option>Arquitetura</option><option>Outros</option></select>
+    <select id="fstatus" onchange="AT.leadsReset()" aria-label="Filtrar por etapa"><option value="">Todas as etapas</option><option>Nova oportunidade</option><option>Contato realizado</option><option>Em negociação</option><option>Proposta enviada</option><option>Cliente convertido</option><option>Sem interesse</option></select>
+    <select id="fsort" onchange="AT.leadsReset()" aria-label="Ordenar por"><option value="score">Maior pontuação</option><option value="retorno">Retorno mais próximo</option><option value="recente">Mais recentes</option><option value="nome">Nome (A–Z)</option></select>
+  </div>
+  <div class="chips" id="leadChips" role="group" aria-label="Filtros rápidos"></div>
+  <div class="bulkbar" id="bulkBar" role="region" aria-label="Ações para as empresas selecionadas">
+    <b id="bulkCount">0 selecionadas</b>
+    <select id="bulkStage" aria-label="Mover selecionadas para a etapa"><option value="">Mover para etapa…</option><option>Nova oportunidade</option><option>Contato realizado</option><option>Em negociação</option><option>Proposta enviada</option><option>Cliente convertido</option><option>Sem interesse</option></select>
+    <button class="btn small" type="button" onclick="AT.bulkExport()"><svg class="ic"><use href="#i-download"/></svg>Exportar</button>
+    <button class="btn small danger writer-only" type="button" onclick="AT.bulkDelete()"><svg class="ic"><use href="#i-trash"/></svg>Excluir</button>
+    <span class="grow"></span>
+    <button class="btn small" type="button" onclick="AT.bulkClear()">Limpar seleção</button>
+  </div>
+  <div class="list-meta"><span id="leadCount" aria-live="polite"></span><span class="hide-sm">Dica: pressione <kbd>/</kbd> para buscar e <kbd>N</kbd> para cadastrar.</span></div>
+  <div class="table-wrap">
+    <table class="table-cards">
+      <thead><tr><th class="sel"><input type="checkbox" id="leadSelectAll" aria-label="Selecionar todas as empresas da lista" onchange="AT.leadsSelectAll(this.checked)"/></th><th><button type="button" data-sort="nome">Empresa</button></th><th>Segmento</th><th>Local</th><th><button type="button" data-sort="score">Prioridade</button></th><th>Etapa</th><th>Contato</th><th><button type="button" data-sort="retorno">Retorno</button></th><th><span class="sr-only">Ações</span></th></tr></thead>
+      <tbody id="leadrows"></tbody>
+    </table>
+    <div id="leadempty" class="empty-state hidden"><svg class="ic xl"><use href="#i-building"/></svg><b>Nenhuma empresa encontrada</b><p id="leadEmptyMsg">Ajuste os filtros ou cadastre sua primeira empresa. Você também pode pesquisar empresas pelo mapa.</p><div class="row"><button class="btn primary writer-only" type="button" onclick="go('search')">Pesquisar empresas</button><button class="btn writer-only" type="button" onclick="openLead()">Cadastrar manualmente</button></div></div>
+    <div class="more-row hidden" id="leadMore"><button class="btn" type="button" onclick="AT.leadsMore()">Mostrar mais empresas</button></div>
+  </div>
+</section>
+
+<!-- ============ PESQUISAR EMPRESAS ============ -->
+<section id="page-search" class="page hidden" aria-labelledby="searchTitle">
+  <div class="page-head">
+    <div><h1 id="searchTitle">Pesquisar empresas</h1><p class="page-sub">Escolha a cidade e o tipo de empresa. Buscamos estabelecimentos em mapas públicos e você decide quais entram na sua carteira.</p></div>
+    <div class="page-actions"><button class="btn" type="button" onclick="go('leads')">Ver minha carteira</button><button class="icon-btn help-btn" type="button" data-help="search" aria-label="Como usar esta tela"><svg class="ic"><use href="#i-help"/></svg></button></div>
+  </div>
+  <div class="panel">
+    <div class="search-grid">
+      <div class="s3"><label for="searchState">Estado (UF)</label><select id="searchState"><option value="">Selecione a UF</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></div>
+      <div class="s5"><label for="searchCity">Cidade</label><input id="searchCity" placeholder="Ex.: Joinville" autocomplete="off"/></div>
+      <div class="s4"><label for="searchSegment">Tipo de empresa</label><select id="searchSegment"><option value="all">Todos os segmentos (busca ampla)</option><option value="Shopping centers">Shopping centers</option><option value="Construtoras">Construtoras e incorporadoras</option><option value="Supermercados">Supermercados e atacarejos</option><option value="Varejo">Varejo e redes de lojas</option><option value="Restaurantes e franquias">Restaurantes e franquias</option><option value="Logística">Logística e centros de distribuição</option><option value="Saúde">Hospitais, clínicas e laboratórios</option><option value="Arquitetura">Arquitetura e engenharia</option><option value="Outros">Outros</option></select></div>
+      <div class="s12"><details class="adv"><summary><svg class="ic"><use href="#i-sliders"/></svg>Opções avançadas</summary><div><div class="search-grid">
+        <div class="s4"><label for="searchLimit">Quantidade máxima de resultados</label><select id="searchLimit"><option value="20">Até 20</option><option value="50" selected>Até 50</option><option value="100">Até 100</option><option value="250">Até 250</option><option value="500">Até 500</option><option value="1000">Até 1000</option></select></div>
+        <div class="s8"><label for="searchTerms">Nomes ou marcas (opcional)</label><textarea id="searchTerms" rows="2" placeholder="Ex.: Muffato, Havan, Giassi — separe por vírgula para filtrar por nome"></textarea></div>
+      </div></div></details></div>
+    </div>
+    <div class="row" style="margin-top:18px"><button id="btnSearch" class="btn primary" type="button" onclick="runCompanySearch()">Pesquisar empresas</button><span class="subtle" id="searchQuota"></span></div>
+    <div class="progress hidden" id="searchProgress" role="progressbar" aria-label="Progresso da pesquisa"><i id="searchProgressBar"></i></div>
+    <div class="search-status" id="searchStatus" role="status" aria-live="polite"></div>
+    <div id="searchWorkerPanel" class="panel soft dev-only dev-card" style="margin-top:16px">
+      <div class="panel-head"><div><h2><span class="dev-tag"><svg class="ic"><use href="#i-code"/></svg>Desenvolvedor</span> Conexão do serviço de pesquisa</h2><p>Endereço do Cloudflare Worker usado pela pesquisa, pelo radar, pelo AT Connect e pelo assistente. Fica salvo somente neste navegador.</p></div></div>
+      <div class="field-row"><div><label for="searchWorkerUrl">URL do Worker</label><input id="searchWorkerUrl" type="url" placeholder="https://seu-worker.workers.dev" autocomplete="off"/></div><button class="btn" type="button" onclick="saveSearchWorkerUrl()">Salvar</button><button class="btn" type="button" onclick="testSearchWorker()">Testar conexão</button></div>
+    </div>
+  </div>
+  <div class="panel flush" style="margin-top:16px">
+    <div class="panel-head"><div><h2>Resultados</h2><p id="searchResultCount">Nenhuma pesquisa realizada ainda.</p></div><div class="row"><button class="btn small" type="button" onclick="toggleSearchSelection(true)">Marcar todos</button><button class="btn small" type="button" onclick="toggleSearchSelection(false)">Desmarcar</button><button class="btn small ghost" type="button" onclick="clearSearchResults()">Limpar</button></div></div>
+    <div class="table-wrap" style="border:0;border-radius:0;margin-top:14px">
+      <table><thead><tr><th class="sel"><span class="sr-only">Selecionar</span></th><th>Empresa</th><th>Local</th><th>Tipo</th><th>Fonte</th></tr></thead><tbody id="searchRows"><tr><td colspan="5" class="empty">Escolha o estado e a cidade, e clique em “Pesquisar empresas”.</td></tr></tbody></table>
+    </div>
+  </div>
+  <div class="result-bar" id="searchBar" role="region" aria-label="Adicionar empresas selecionadas"><b id="searchBarCount">0 selecionadas</b><span class="grow"></span><button class="btn primary writer-only" type="button" onclick="saveSelectedSearchResults()"><svg class="ic"><use href="#i-plus"/></svg>Adicionar à carteira</button></div>
+  <p class="attrib">Dados de estabelecimentos © colaboradores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, licença ODbL. Confirme telefone, e-mail e CNPJ antes de entrar em contato.</p>
+</section>
+
+<!-- ============ RADAR ============ -->
+<section id="page-radar" class="page hidden" aria-labelledby="radarTitle">
+  <div class="page-head">
+    <div><h1 id="radarTitle">Radar de oportunidades</h1><p class="page-sub">Encontre notícias públicas dos últimos 30 dias sobre obras, expansões e novas unidades. Salve as que importam ou crie uma empresa a partir delas.</p></div>
+    <div class="page-actions"><button class="icon-btn help-btn" type="button" data-help="radar" aria-label="Como usar esta tela"><svg class="ic"><use href="#i-help"/></svg></button></div>
+  </div>
+  <div class="panel">
+    <div class="search-grid">
+      <div class="s4"><label for="radarSegment">Segmento</label><select id="radarSegment"><option value="all">Todos os segmentos</option><option value="Shopping centers">Shopping centers</option><option value="Construtoras">Construtoras e incorporadoras</option><option value="Supermercados">Supermercados e atacarejos</option><option value="Varejo">Varejo e redes de lojas</option><option value="Restaurantes e franquias">Restaurantes e franquias</option><option value="Logística">Logística e centros de distribuição</option><option value="Saúde">Hospitais, clínicas e laboratórios</option><option value="Arquitetura">Arquitetura e engenharia</option></select></div>
+      <div class="s4"><label for="radarCity">Cidade ou região (opcional)</label><input id="radarCity" placeholder="Ex.: Joinville" autocomplete="off"/></div>
+      <div class="s4"><label for="radarQuery">Palavras-chave (opcional)</label><input id="radarQuery" placeholder="Ex.: nova unidade, inauguração" autocomplete="off"/></div>
+    </div>
+    <div class="row" style="margin-top:18px"><button id="btnRadar" class="btn primary" type="button" onclick="runRadarSearch()">Buscar notícias</button><button class="btn ghost" type="button" onclick="clearRadar()">Limpar resultados</button></div>
+    <div class="search-status" id="radarStatus" role="status" aria-live="polite"></div>
+    <div class="callout warn admin-only" style="margin-top:14px"><svg class="ic"><use href="#i-alert"/></svg><div class="grow"><b>Aviso para o administrador:</b> a consulta de mapas usa a Overpass API. Confira as regras de uso e a necessidade de plano pago antes de ampliar o uso comercial.</div></div>
+  </div>
+  <div class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Notícias encontradas</h2><p id="radarCount">Nenhuma busca realizada.</p></div></div><div id="radarResults"><div class="empty">Escolha um segmento e clique em “Buscar notícias”.</div></div></div>
+  <div class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Sinais salvos pela equipe</h2><p>Notícias que alguém marcou como relevantes. Valide a matéria original antes de abordar a empresa.</p></div></div><div id="savedSignals"></div></div>
+</section>
+
+<!-- ============ DECISORES (AT CONNECT) ============ -->
+<section id="page-linkedin" class="page hidden" aria-labelledby="liTitle">
+  <div class="page-head">
+    <div><h1 id="liTitle">Decisores</h1><p class="page-sub">Quem decide em cada empresa. Cadastre contatos, registre cada conversa e use modelos de mensagem. Convites e mensagens no LinkedIn são sempre enviados por você.</p></div>
+    <div class="page-actions"><a class="btn" href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-external"/></svg>Abrir LinkedIn</a><button class="btn primary writer-only" type="button" data-li-tab-go="form"><svg class="ic"><use href="#i-plus"/></svg>Novo decisor</button><button class="icon-btn help-btn" type="button" data-help="linkedin" aria-label="Como usar esta tela"><svg class="ic"><use href="#i-help"/></svg></button></div>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Seções de decisores" id="liTabs">
+    <button type="button" role="tab" id="liTabBtn-list" aria-selected="true" aria-controls="liTab-list" data-li-tab="list">Meus decisores</button>
+    <button type="button" role="tab" id="liTabBtn-form" aria-selected="false" aria-controls="liTab-form" data-li-tab="form" class="writer-only">Cadastrar ou editar</button>
+    <button type="button" role="tab" id="liTabBtn-find" aria-selected="false" aria-controls="liTab-find" data-li-tab="find" class="writer-only">Buscar profissionais</button>
+  </div>
+
+  <div id="liTab-list" role="tabpanel" aria-labelledby="liTabBtn-list">
+    <div class="li-kpis">
+      <div class="li-kpi"><span>Decisores cadastrados</span><b id="liStatTotal">0</b></div>
+      <div class="li-kpi"><span>Conexões aceitas</span><b id="liStatConnected">0</b></div>
+      <div class="li-kpi"><span>Já abordados</span><b id="liStatTouched">0</b></div>
+      <div class="li-kpi"><span>Retornos programados</span><b id="liStatFollow">0</b></div>
+    </div>
+    <div class="panel flush">
+      <div class="panel-head"><div><h2>Lista de decisores</h2><p id="liListCaption">Contatos profissionais da carteira.</p></div><div class="row"><span class="subtle" id="liStorageMode"></span><button class="btn small" type="button" onclick="exportLinkedInCSV()"><svg class="ic"><use href="#i-download"/></svg>Exportar</button></div></div>
+      <div class="toolbar" style="padding:0 20px;margin:14px 0 0"><div class="input-icon grow-2"><svg class="ic"><use href="#i-search"/></svg><input id="liFilterText" type="search" placeholder="Buscar por nome, empresa ou cargo…" oninput="renderLinkedIn()" aria-label="Buscar decisores"/></div><select id="liFilterStatus" onchange="renderLinkedIn()" aria-label="Filtrar por etapa"><option value="">Todas as etapas</option><option>Identificado</option><option>Convite enviado</option><option>Conexão aceita</option><option>Mensagem enviada</option><option>Em conversa</option><option>Reunião agendada</option><option>Sem retorno</option><option>Sem interesse</option></select></div>
+      <div class="table-wrap" style="border:0;border-radius:0"><table><thead><tr><th>Profissional</th><th>Empresa / cargo</th><th>Etapa</th><th>Retorno</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody id="liContactRows"></tbody></table></div>
+    </div>
+    <div class="li-columns" style="margin-top:16px">
+      <section class="panel" aria-labelledby="liMsgH">
+        <div class="panel-head"><div><h2 id="liMsgH">Modelos de mensagem</h2><p>Escolha um modelo, ajuste o texto e copie para colar no LinkedIn.</p></div></div>
+        <div class="stack">
+          <div><label for="liTemplate">Modelo</label><select id="liTemplate" onchange="renderLinkedInMessage()"><option value="connection">Pedido de conexão</option><option value="intro">Apresentação após conexão</option><option value="expansion">Contato sobre expansão / obras</option><option value="portfolio">Apresentação do portfólio</option><option value="followup">Acompanhamento</option></select></div>
+          <div><label for="liMessagePreview">Mensagem</label><textarea id="liMessagePreview" rows="7"></textarea><span class="hint">Selecione um decisor na lista para preencher nome e empresa automaticamente.</span></div>
+          <div class="row"><button class="btn" type="button" onclick="copyLinkedInMessage()"><svg class="ic"><use href="#i-copy"/></svg>Copiar mensagem</button><button class="btn" type="button" onclick="openSelectedLinkedInProfile()"><svg class="ic"><use href="#i-external"/></svg>Abrir perfil no LinkedIn</button></div>
+        </div>
+      </section>
+      <section class="panel" id="liHistoryPanel" aria-labelledby="liHistoryTitle">
+        <div class="panel-head"><div><h2 id="liHistoryTitle">Histórico do relacionamento</h2><p>Selecione “Histórico” na linha de um decisor.</p></div><span class="pill" id="liHistoryBadge">Nenhum selecionado</span></div>
+        <div class="stack writer-only">
+          <div class="field-row"><div><label for="liActivityType">O que aconteceu?</label><select id="liActivityType"><option value="connection_sent">Convite de conexão enviado</option><option value="connection_accepted">Conexão aceita</option><option value="message_sent">Mensagem enviada</option><option value="reply_received">Resposta recebida</option><option value="call">Ligação realizada</option><option value="meeting">Reunião agendada / realizada</option><option value="portfolio_sent">Portfólio apresentado</option><option value="note">Anotação interna</option><option value="followup">Retorno programado</option></select></div><div><label for="liNextFollowUp">Próximo retorno</label><input id="liNextFollowUp" type="date"/></div></div>
+          <div><label for="liActivityDescription">Resumo</label><textarea id="liActivityDescription" rows="2" placeholder="Ex.: pediu o portfólio e retornar na sexta."></textarea></div>
+          <div><label for="liActivityMessage">Mensagem enviada ou recebida (opcional)</label><textarea id="liActivityMessage" rows="2"></textarea></div>
+          <div><button class="btn primary" type="button" onclick="saveLinkedInActivity()">Registrar interação</button></div>
+        </div>
+        <div id="liActivityTimeline" style="margin-top:16px"></div>
+      </section>
+    </div>
+  </div>
+
+  <div id="liTab-form" class="hidden writer-only" role="tabpanel" aria-labelledby="liTabBtn-form">
+    <section class="panel">
+      <div class="panel-head"><div><h2>Cadastrar ou editar decisor</h2><p>Registre apenas contatos profissionais e informações públicas ou fornecidas pela própria pessoa.</p></div></div>
+      <div class="formgrid">
+        <div class="formfield"><label for="liLeadId">Empresa da carteira (opcional)</label><select id="liLeadId"><option value="">Sem vínculo</option></select></div>
+        <div class="formfield"><label for="liCompany">Nome da empresa *</label><input id="liCompany" placeholder="Ex.: Grupo Exemplo"/></div>
+        <div class="formfield"><label for="liFullName">Nome completo *</label><input id="liFullName" placeholder="Nome do profissional"/></div>
+        <div class="formfield"><label for="liTitle">Cargo</label><input id="liTitle" placeholder="Ex.: Gerente de expansão"/></div>
+        <div class="formfield"><label for="liDepartment">Área</label><select id="liDepartment"><option>Engenharia</option><option>Expansão</option><option>Obras</option><option>Projetos</option><option>Facilities</option><option>Operações</option><option>Compras / Suprimentos</option><option>Diretoria</option><option>Comercial</option><option>Outro</option></select></div>
+        <div class="formfield"><label for="liProfileUrl">Endereço do perfil no LinkedIn</label><input id="liProfileUrl" type="url" placeholder="https://www.linkedin.com/in/..."/></div>
+        <div class="formfield"><label for="liEmail">E-mail profissional</label><input id="liEmail" type="email" placeholder="nome@empresa.com.br"/></div>
+        <div class="formfield"><label for="liPhone">Telefone profissional</label><input id="liPhone" type="tel" placeholder="(00) 0000-0000"/></div>
+        <div class="formfield"><label for="liStatus">Etapa do relacionamento</label><select id="liStatus"><option>Identificado</option><option>Convite enviado</option><option>Conexão aceita</option><option>Mensagem enviada</option><option>Em conversa</option><option>Reunião agendada</option><option>Sem retorno</option><option>Sem interesse</option></select></div>
+        <div class="formfield"><label for="liOwner">Responsável interno</label><input id="liOwner" placeholder="Quem cuida deste contato"/></div>
+        <div class="formfield full"><label for="liNotes">Observações</label><textarea id="liNotes" rows="3"></textarea></div>
+      </div>
+      <div class="row" style="margin-top:18px"><button class="btn primary" id="liSaveContact" type="button" onclick="saveLinkedInContact()">Salvar decisor</button><button class="btn" type="button" onclick="resetLinkedInForm()">Limpar formulário</button></div>
+      <div class="search-status" id="liStatusMessage" role="status" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <div id="liTab-find" class="hidden writer-only" role="tabpanel" aria-labelledby="liTabBtn-find">
+    <section class="panel" id="liProviderSearchPanel">
+      <div class="panel-head"><div><h2>Encontrar funcionários de uma empresa</h2><p>Informe o site da empresa e os cargos que interessam. A busca é feita na base profissional da Snov.io.</p></div><span class="pill purple">Pesquisa externa</span></div>
+      <div class="callout warn" style="margin-bottom:16px"><svg class="ic"><use href="#i-alert"/></svg><div class="grow"><b>Atenção aos créditos:</b> buscar o e-mail de cada pessoa pode consumir créditos do plano contratado. Peça o e-mail somente dos profissionais que realmente interessam.</div></div>
+      <div class="formgrid">
+        <div class="formfield"><label for="liSearchCompany">Empresa</label><input id="liSearchCompany" placeholder="Ex.: Grupo Exemplo"/></div>
+        <div class="formfield"><label for="liSearchDomain">Site da empresa</label><input id="liSearchDomain" placeholder="empresa.com.br"/></div>
+        <div class="formfield full"><label for="liSearchPositions">Cargos desejados (separe por vírgula, até 10)</label><input id="liSearchPositions" placeholder="Diretor de expansão, gerente de obras, compras, facilities"/></div>
+      </div>
+      <div class="row" style="margin-top:16px"><button class="btn primary" id="liProviderSearchBtn" type="button" onclick="atSnovStartSearch()">Pesquisar funcionários</button><button class="btn" id="liProviderResultsBtn" type="button" onclick="atSnovLoadResults()" disabled>Consultar resultados</button></div>
+      <div class="search-status" id="liProviderSearchStatus" role="status" aria-live="polite"></div>
+      <div class="table-wrap" style="margin-top:16px"><table><thead><tr><th>Profissional</th><th>Empresa / cargo</th><th>E-mail profissional</th><th>Telefone</th><th>Perfil LinkedIn</th><th>Ação</th></tr></thead><tbody id="liProviderSearchRows"><tr><td colspan="6" class="empty">Os profissionais encontrados aparecem aqui.</td></tr></tbody></table></div>
+      <p class="attrib">Este módulo organiza contatos profissionais. Ele não extrai perfis, não automatiza convites e não envia mensagens em nome de ninguém.</p>
+    </section>
+  </div>
+</section>
+<!-- ============ FUNIL COMERCIAL ============ -->
+<section id="page-pipeline" class="page hidden" aria-labelledby="pipeTitle">
+  <div class="page-head">
+    <div><h1 id="pipeTitle">Funil comercial</h1><p class="page-sub">Arraste o cartão para mudar a etapa, ou use o menu de cada cartão. Empresas sem interesse ficam na última coluna.</p></div>
+    <div class="page-actions"><button class="btn primary writer-only" type="button" onclick="openLead()"><svg class="ic"><use href="#i-plus"/></svg>Nova empresa</button><button class="icon-btn help-btn" type="button" data-help="pipeline" aria-label="Como usar esta tela"><svg class="ic"><use href="#i-help"/></svg></button></div>
+  </div>
+  <div class="kanban" id="pipeline" role="group" aria-label="Colunas do funil"></div>
+</section>
+
+<!-- ============ RELATÓRIOS ============ -->
+<section id="page-reports" class="page hidden" aria-labelledby="repTitle">
+  <div class="page-head">
+    <div><h1 id="repTitle">Relatórios</h1><p class="page-sub">Indicadores da carteira comercial, por etapa e por responsável.</p></div>
+    <div class="page-actions"><button class="btn" type="button" onclick="exportCSV()"><svg class="ic"><use href="#i-download"/></svg>Exportar base</button><button class="icon-btn help-btn" type="button" data-help="reports" aria-label="Como usar esta tela"><svg class="ic"><use href="#i-help"/></svg></button></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi" style="cursor:default"><span class="l">Taxa de conversão</span><svg class="ic"><use href="#i-check-circle"/></svg><b class="v" id="r-conv">0%</b><span class="s">Convertidos / total</span></div>
+    <div class="kpi" style="cursor:default"><span class="l">Contatos preenchidos</span><svg class="ic"><use href="#i-phone"/></svg><b class="v" id="r-contact">0</b><span class="s">Telefone ou e-mail</span></div>
+    <div class="kpi" style="cursor:default"><span class="l">Pontuação média</span><svg class="ic"><use href="#i-chart"/></svg><b class="v" id="r-score">0</b><span class="s">Da carteira atual</span></div>
+    <div class="kpi" style="cursor:default"><span class="l">Sem contato validado</span><svg class="ic"><use href="#i-alert"/></svg><b class="v" id="r-pending">0</b><span class="s">Precisam de pesquisa</span></div>
+  </div>
+  <div class="panel"><div class="panel-head"><div><h2>Resumo por etapa</h2><p>Quantas empresas estão em cada etapa do funil.</p></div></div><div id="reportstages"></div></div>
+  <div class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Desempenho por responsável</h2><p>Carteira atribuída, contatos realizados, propostas e conversões por pessoa.</p></div></div>
+    <div class="table-wrap" style="border:0;border-radius:0;margin:14px -20px -20px"><table><thead><tr><th>Responsável</th><th class="num">Empresas</th><th class="num">Contatos feitos</th><th class="num">Propostas</th><th class="num">Convertidos</th><th class="num">Retornos atrasados</th></tr></thead><tbody id="ownerReport"><tr><td class="empty" colspan="6">Sem dados de responsáveis.</td></tr></tbody></table></div>
+  </div>
+  <div class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Qualidade da prospecção</h2><p>Visão geral da higiene e da validação dos dados.</p></div></div>
+    <div class="kpis" style="margin-top:4px">
+      <div class="kpi" style="cursor:default"><span class="l">Prioridade alta</span><svg class="ic"><use href="#i-star"/></svg><b class="v" id="r-high">0</b><span class="s">Pontuação de 85 a 100</span></div>
+      <div class="kpi alert" style="cursor:default"><span class="l">Retornos atrasados</span><svg class="ic"><use href="#i-clock"/></svg><b class="v" id="r-overdue">0</b><span class="s">Data de retorno vencida</span></div>
+      <div class="kpi" style="cursor:default"><span class="l">Contatos validados</span><svg class="ic"><use href="#i-check-circle"/></svg><b class="v" id="r-verified">0</b><span class="s">Confirmados em fonte pública</span></div>
+      <div class="kpi" style="cursor:default"><span class="l">Sinais do radar</span><svg class="ic"><use href="#i-radar"/></svg><b class="v" id="r-signals">0</b><span class="s">Notícias salvas para validar</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AVISOS ============ -->
+<section id="page-announcements" class="page hidden" aria-labelledby="annTitle">
+  <div class="page-head">
+    <div><h1 id="annTitle">Avisos</h1><p class="page-sub">Comunicados oficiais e novidades internas da equipe.</p></div>
+    <div class="page-actions"><span class="pill purple" id="announcementCount">Mural da equipe</span><button class="icon-btn help-btn" type="button" data-help="announcements" aria-label="Como usar esta tela"><svg class="ic"><use href="#i-help"/></svg></button></div>
+  </div>
+
+  <div class="panel admin-only hidden" id="announcementAdminPanel">
+    <div class="panel-head"><div><h2>Publicar novo aviso</h2><p>Somente administradores podem publicar ou remover comunicados.</p></div><span class="pill purple">ADMINISTRADOR</span></div>
+    <form id="announcementForm" onsubmit="publishAnnouncement(event)">
+      <div class="form-section">
+        <div class="formgrid">
+          <div class="formfield full"><label for="announcementTitle">Título do aviso *</label><input id="announcementTitle" maxlength="120" required placeholder="Ex.: Reunião comercial na sexta-feira"/></div>
+          <div class="formfield"><label for="announcementCategory">Categoria</label><select id="announcementCategory"><option>Comunicado</option><option>Novidade</option><option>Treinamento</option><option>Processo interno</option><option>Evento</option><option>Urgente</option></select></div>
+          <div class="formfield"><label for="announcementPriority">Prioridade</label><select id="announcementPriority"><option value="normal">Normal</option><option value="important">Importante</option><option value="urgent">Urgente</option></select></div>
+          <div class="formfield full"><label for="announcementBody">Mensagem *</label><textarea id="announcementBody" rows="4" maxlength="6000" required placeholder="Escreva o comunicado para toda a equipe..."></textarea></div>
+          <div class="formfield full"><label for="announcementFiles">Fotos e vídeos (até 5 arquivos)</label><input id="announcementFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" multiple/><span class="hint">Imagens e vídeos de até 50&nbsp;MB cada. Os arquivos ficam no armazenamento privado do Supabase.</span></div>
+        </div>
+        <div id="announcementUploadPreview" class="announcement-media"></div>
+      </div>
+      <div class="row"><button class="btn primary" id="announcementPublishBtn" type="submit"><svg class="ic"><use href="#i-megaphone"/></svg>Publicar aviso para a equipe</button><button class="btn" type="reset" onclick="clearAnnouncementPreview()">Limpar formulário</button></div>
+      <div class="search-status" id="announcementAdminStatus" role="status" aria-live="polite">A publicação ficará visível para todos os usuários ativos do AT PROSPECT.</div>
+    </form>
+  </div>
+
+  <div class="panel-head" style="margin-top:4px"><div><h2>Mural da equipe</h2><p id="announcementSubcaption">Comunicados publicados pelo administrador.</p></div><button class="btn small" type="button" onclick="loadAnnouncements().catch(e=>announcementStatus(e.message,true))"><svg class="ic"><use href="#i-refresh"/></svg>Atualizar</button></div>
+  <div class="search-status hidden" id="announcementLoadStatus" role="status" aria-live="polite"></div>
+  <div id="announcementsList" class="announcement-list"><div class="empty-state"><svg class="ic xl"><use href="#i-megaphone"/></svg><b>Carregando avisos…</b><p>Entre na equipe para ver os comunicados.</p></div></div>
+</section>
+
+<!-- ============ CHAT DA EQUIPE ============ -->
+<section id="page-chat" class="page hidden" aria-labelledby="chatTitle">
+  <div class="page-head">
+    <div><h1 id="chatTitle">Chat da equipe</h1><p class="page-sub">Converse individualmente ou crie grupos de trabalho com a equipe.</p></div>
+    <div class="page-actions"><button class="btn primary" type="button" onclick="openAtGroupComposer()"><svg class="ic"><use href="#i-users"/></svg>Novo grupo</button><button class="icon-btn help-btn" type="button" data-help="chat" aria-label="Como usar esta tela"><svg class="ic"><use href="#i-help"/></svg></button></div>
+  </div>
+  <div class="at-chat-layout" id="atChatLayout">
+    <aside class="panel at-chat-conversations">
+      <div class="panel-head"><div><h2>Conversas</h2><p>Mensagens da equipe</p></div><button class="icon-btn" type="button" onclick="loadAtChat().catch(e=>atChatStatus(e.message,true))" aria-label="Atualizar conversas" data-tip="Atualizar"><svg class="ic"><use href="#i-refresh"/></svg></button></div>
+      <div id="atChatThreads" class="at-chat-list"><div class="empty">Carregando conversas…</div></div>
+    </aside>
+    <section class="panel at-chat-room">
+      <button class="btn small at-chat-back" type="button" id="atChatBackBtn"><svg class="ic"><use href="#i-chev-left"/></svg>Voltar</button>
+      <div id="atChatRoomHead" class="at-chat-room-head"><div class="empty">Selecione uma conversa ou escolha uma pessoa.</div></div>
+      <div id="atChatMessages" class="at-chat-messages"><div class="empty">Suas conversas aparecem aqui.</div></div>
+      <form class="at-chat-compose" onsubmit="sendAtChatMessage(event)"><input id="atChatInput" autocomplete="off" maxlength="4000" placeholder="Escreva uma mensagem…" disabled required/><button class="btn primary icon" id="atChatSend" type="submit" disabled aria-label="Enviar"><svg class="ic"><use href="#i-send"/></svg></button></form>
+    </section>
+    <aside class="panel at-chat-people">
+      <div class="panel-head"><div><h2>Equipe</h2><p id="atChatPeopleCount">Carregando…</p></div></div>
+      <div class="input-icon" style="margin-bottom:10px"><svg class="ic"><use href="#i-search"/></svg><input id="atChatPeopleSearch" placeholder="Buscar pessoa…" oninput="renderAtChatPeople()" aria-label="Buscar pessoa da equipe"/></div>
+      <div id="atChatPeople" class="at-chat-list"><div class="empty">Aguardando conexão.</div></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ ASSISTENTE AT ============ -->
+<section id="page-assistant" class="page hidden" aria-labelledby="asstTitle">
+  <div class="page-head">
+    <div><h1 id="asstTitle">Assistente AT</h1><p class="page-sub">Converse com a IA e peça para ela preparar tarefas usando somente as ferramentas liberadas para o seu perfil.</p></div>
+    <div class="page-actions"><span class="assistant-availability" id="assistantStatusChip">IA aguardando conexão</span><button class="icon-btn help-btn" type="button" data-help="assistant" aria-label="Como usar esta tela"><svg class="ic"><use href="#i-help"/></svg></button></div>
+  </div>
+  <div class="assistant-wrap">
+    <div class="panel" style="display:flex;flex-direction:column">
+      <div class="row between" style="margin-bottom:10px"><div class="row" style="gap:10px"><span class="assistant-welcome-icon" style="width:36px;height:36px;font-size:1rem"><svg class="ic"><use href="#i-sparkles"/></svg></span><div><b>Assistente do AT PROSPECT</b><div class="subtle">Conhece os módulos e respeita as permissões da sua conta.</div></div></div><button class="btn small" type="button" onclick="clearAtAssistantChat()">Limpar conversa</button></div>
+      <div id="atAssistantMessages" aria-live="polite">
+        <div class="assistant-welcome">
+          <div class="assistant-welcome-icon"><svg class="ic lg"><use href="#i-sparkles"/></svg></div>
+          <h3>Como posso ajudar?</h3>
+          <p>Posso explicar como usar o AT PROSPECT ou preparar ações internas para você confirmar.</p>
+          <div class="assistant-suggestions">
+            <button type="button" onclick="useAtAssistantSuggestion('Como encontro empresas e adiciono à carteira?')">Como encontro empresas?</button>
+            <button type="button" onclick="useAtAssistantSuggestion('Encontre na minha carteira os leads de maior prioridade e resuma os próximos passos.')">Analisar minha carteira</button>
+            <button type="button" onclick="useAtAssistantSuggestion('Prepare uma pesquisa no LinkedIn por gerentes de expansão de uma rede de supermercados.')">Pesquisar decisores</button>
+            <button type="button" onclick="useAtAssistantSuggestion('Como funciona o Radar de oportunidades?')">Explicar o Radar</button>
+          </div>
+        </div>
+      </div>
+      <div id="atAssistantActions" class="hidden"></div>
+      <form id="atAssistantForm" class="compose" onsubmit="sendAtAssistant(event)">
+        <textarea id="atAssistantInput" rows="2" maxlength="2000" placeholder="Ex.: Prepare um cadastro para uma construtora em Itajaí/SC..." required aria-label="Mensagem para o assistente"></textarea>
+        <button class="btn primary icon" id="atAssistantSend" type="submit" aria-label="Enviar"><svg class="ic"><use href="#i-send"/></svg></button>
+      </form>
+      <p class="subtle" style="margin-top:8px">Enter envia · Shift + Enter quebra linha · as alterações exigem sua confirmação.</p>
+    </div>
+    <aside class="stack">
+      <div class="panel"><div class="panel-head"><div><h2>O que ele pode fazer</h2></div><span class="pill purple">Por perfil</span></div>
+        <div class="stack" style="gap:12px">
+          <div class="row" style="gap:10px;align-items:flex-start"><svg class="ic" style="color:var(--brand-text);margin-top:2px"><use href="#i-search"/></svg><span><b style="display:block">Navegar pelo sistema</b><small class="muted">Abrir módulos e localizar registros.</small></span></div>
+          <div class="row" style="gap:10px;align-items:flex-start"><svg class="ic" style="color:var(--brand-text);margin-top:2px"><use href="#i-plus"/></svg><span><b style="display:block">Preparar cadastros</b><small class="muted">Preenche formulários sem salvar por conta própria.</small></span></div>
+          <div class="row" style="gap:10px;align-items:flex-start"><svg class="ic" style="color:var(--brand-text);margin-top:2px"><use href="#i-user"/></svg><span><b style="display:block">Apoiar o módulo de decisores</b><small class="muted">Monta buscas e mensagens para sua revisão.</small></span></div>
+          <div class="row" style="gap:10px;align-items:flex-start"><svg class="ic" style="color:var(--brand-text);margin-top:2px"><use href="#i-megaphone"/></svg><span><b style="display:block">Preparar avisos</b><small class="muted">Somente administradores podem preparar comunicados.</small></span></div>
+        </div>
+      </div>
+      <div class="panel assistant-permission-panel"><h3 style="margin-bottom:8px">Permissões da sua conta</h3><div class="pill purple" id="assistantRoleLabel" style="margin-bottom:8px">Perfil não identificado</div><p class="muted" id="assistantPermissionText">Entre com sua conta para visualizar as ferramentas disponíveis.</p><div class="callout" style="margin-top:12px"><svg class="ic"><use href="#i-shield"/></svg><span>A IA não tem acesso livre ao navegador ou ao banco. O servidor valida seu perfil e o aplicativo pede confirmação antes de qualquer ação.</span></div></div>
+    </aside>
+  </div>
+</section>
+<!-- ============ EQUIPE E ACESSOS ============ -->
+<section id="page-profiles" class="page hidden" aria-labelledby="profTitle">
+  <div class="page-head">
+    <div><h1 id="profTitle">Equipe e acessos</h1><p class="page-sub">Contas individuais, papéis e permissões da equipe.</p></div>
+    <div class="page-actions"><span class="pill" id="profileModeLabel">Perfis locais</span><button class="icon-btn help-btn" type="button" data-help="profiles" aria-label="Como usar esta tela"><svg class="ic"><use href="#i-help"/></svg></button></div>
+  </div>
+  <div class="callout brand" id="profileNotice"><svg class="ic"><use href="#i-info"/></svg><span><b>Para uso real pela equipe:</b> conecte o Supabase, execute o SQL de instalação e peça a cada colaborador para criar sua própria conta no primeiro acesso. O primeiro administrador é promovido uma única vez pelo SQL Editor do Supabase; depois ele libera os demais nesta tela.</span></div>
+
+  <div class="panel" style="margin-top:16px">
+    <div class="profile-card">
+      <span class="avatar lg" id="myProfileAvatar">AT</span>
+      <div class="grow"><span class="subtle">MEU ACESSO</span><h2 style="margin:2px 0 4px">Minha foto de perfil</h2><p class="muted">Adicione uma foto para se identificar para a equipe no AT PROSPECT.</p>
+        <div class="row" style="margin-top:10px"><label class="btn primary" for="profilePhotoInput"><svg class="ic"><use href="#i-upload"/></svg>Escolher foto</label><input id="profilePhotoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden/><button class="btn" type="button" onclick="removeMyProfilePhoto()">Remover foto</button></div>
+        <span class="hint" id="profilePhotoStatus">PNG, JPG ou WEBP · até 5&nbsp;MB</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel flush" style="margin-top:16px">
+    <div class="panel-head"><div><h2>Usuários cadastrados</h2><p>Quem tem acesso ao AT PROSPECT e com qual papel.</p></div><button class="btn small admin-only" type="button" onclick="refreshTeamProfiles()"><svg class="ic"><use href="#i-refresh"/></svg>Atualizar equipe</button></div>
+    <div class="table-wrap" style="border:0;border-radius:0"><table><thead><tr><th>Colaborador</th><th>E-mail</th><th>Área</th><th>Papel</th><th>Status</th><th><span class="sr-only">Você</span></th></tr></thead><tbody id="profileRows"><tr><td class="empty" colspan="6">Conecte o banco compartilhado para listar usuários reais.</td></tr></tbody></table></div>
+  </div>
+
+  <div class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>O que cada papel pode fazer</h2><p>As permissões também são aplicadas no banco de dados (RLS), além destes controles visuais.</p></div></div>
+    <div class="role-grid">
+      <div class="role-box"><span class="role-tag">Administrador</span><b style="display:block;margin:8px 0 2px">Controle total</b><p>Gerencia equipe, permissões, carteira, relatórios e configurações.</p></div>
+      <div class="role-box"><span class="role-tag">Gerente</span><b style="display:block;margin:8px 0 2px">Gestão da carteira</b><p>Gerencia a carteira e acompanha indicadores; não altera usuários ou permissões.</p></div>
+      <div class="role-box"><span class="role-tag">Comercial</span><b style="display:block;margin:8px 0 2px">Uso do dia a dia</b><p>Pesquisa empresas, cadastra leads e atualiza histórico e funil.</p></div>
+      <div class="role-box"><span class="role-tag">Consulta</span><b style="display:block;margin:8px 0 2px">Somente visualização</b><p>Visualiza carteira, funil, radar e relatórios, sem alterar registros.</p></div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:16px"><svg class="ic"><use href="#i-mail"/></svg><span><b>Convidar colaboradores:</b> cada pessoa abre o mesmo endereço do AT PROSPECT, informa a URL e a chave pública do projeto Supabase uma vez e cria sua própria conta. Cadastros novos aguardam ativação e atribuição de papel pelo administrador. Não compartilhe senhas entre funcionários.</span></div>
+</section>
+
+<!-- ============ IMPORTAR E EXPORTAR ============ -->
+<section id="page-import" class="page hidden" aria-labelledby="ioTitle">
+  <div class="page-head">
+    <div><h1 id="ioTitle">Importar e exportar</h1><p class="page-sub">Traga planilhas para o AT PROSPECT ou leve sua carteira para o Excel.</p></div>
+    <div class="page-actions"><button class="icon-btn help-btn" type="button" data-help="import" aria-label="Como usar esta tela"><svg class="ic"><use href="#i-help"/></svg></button></div>
+  </div>
+  <div class="io-grid">
+    <div class="panel io-card">
+      <svg class="ic xl"><use href="#i-upload"/></svg>
+      <div><h2>Importar empresas por CSV</h2><p>Cabeçalhos aceitos: empresa, segmento, cidade, estado, site, telefone, whatsapp, email, contato, score, status, oportunidade, fonte, observações e outros campos da ficha.</p></div>
+      <div class="drop"><svg class="ic lg"><use href="#i-upload"/></svg><span>Escolha um arquivo .csv da sua carteira</span><input accept=".csv,text/csv" id="csvfile" type="file"/></div>
+      <div class="actions"><button class="btn primary" type="button" onclick="importCSV()"><svg class="ic"><use href="#i-upload"/></svg>Importar arquivo</button><button class="btn ghost" type="button" onclick="AT.downloadCsvTemplate()"><svg class="ic"><use href="#i-download"/></svg>Baixar modelo em branco</button></div>
+    </div>
+    <div class="panel io-card">
+      <svg class="ic xl"><use href="#i-download"/></svg>
+      <div><h2>Exportar carteira</h2><p>Baixe todos os registros cadastrados em um arquivo .csv para abrir no Excel ou Google Planilhas.</p></div>
+      <p class="subtle grow">A exportação respeita os campos cadastrados em cada empresa, incluindo histórico de atividades.</p>
+      <div class="actions"><button class="btn primary" type="button" onclick="exportCSV()"><svg class="ic"><use href="#i-download"/></svg>Baixar arquivo CSV</button></div>
+    </div>
+    <div class="panel io-card">
+      <svg class="ic xl"><use href="#i-shield"/></svg>
+      <div><h2>Backup completo</h2><p>Salve uma cópia de segurança com todos os dados e status para restaurar depois, inclusive em outro computador.</p></div>
+      <p class="subtle grow">Recomendado antes de importar um arquivo grande ou de limpar a carteira local.</p>
+      <div class="actions"><button class="btn" type="button" onclick="backup()"><svg class="ic"><use href="#i-download"/></svg>Baixar backup (.json)</button><label class="btn">Restaurar backup<input accept=".json" hidden id="backupfile" onchange="restoreBackup(event)" type="file"/></label></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONFIGURAÇÕES ============ -->
+<section id="page-settings" class="page hidden" aria-labelledby="setTitle">
+  <div class="page-head">
+    <div><h1 id="setTitle">Configurações</h1><p class="page-sub">Aparência, atalhos e preferências do AT PROSPECT.</p></div>
+    <div class="page-actions"><button class="icon-btn help-btn" type="button" data-help="settings" aria-label="Como usar esta tela"><svg class="ic"><use href="#i-help"/></svg></button></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><div><h2>Aparência</h2><p>Escolha como o AT PROSPECT aparece para você. Isso é salvo só neste aparelho.</p></div></div>
+    <div class="stack">
+      <div><label style="margin-bottom:10px">Tema</label>
+        <div class="theme-cards" role="group" aria-label="Tema">
+          <button class="theme-card light" type="button" data-theme-set="light" aria-pressed="false"><span class="sw"><i></i><i></i></span><b>Claro</b></button>
+          <button class="theme-card dark" type="button" data-theme-set="dark" aria-pressed="false"><span class="sw"><i></i><i></i></span><b>Escuro</b></button>
+          <button class="theme-card auto" type="button" data-theme-set="auto" aria-pressed="false"><span class="sw"><i></i><i></i></span><b>Automático</b></button>
+        </div>
+      </div>
+      <div class="switch"><div><b>Modo preto e branco</b><span class="d">Remove as cores da interface, mantendo o contraste. Útil para impressão ou preferência visual.</span></div><label class="toggle"><input type="checkbox" id="monoToggle"/><i></i></label></div>
+      <div class="switch"><div><b>Texto maior</b><span class="d">Aumenta o tamanho do texto em todo o aplicativo.</span></div><div class="seg" role="group" aria-label="Tamanho do texto"><button type="button" data-font-set="normal" aria-pressed="false">A</button><button type="button" data-font-set="large" aria-pressed="false">A+</button><button type="button" data-font-set="xl" aria-pressed="false">A++</button></div></div>
+      <div class="switch"><div><b>Avisos de novas mensagens</b><span class="d">Mostra uma notificação do navegador quando chegar mensagem no chat da equipe.</span></div><button class="btn small" type="button" id="notifPermBtn" onclick="AT.requestNotifications()">Ativar</button></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <div class="panel-head"><div><h2>Atalhos de teclado</h2><p>Funcionam em qualquer tela do AT PROSPECT (computador).</p></div><button class="btn small" type="button" data-act="shortcuts">Ver todos</button></div>
+    <table class="shortcut-table"><tbody>
+      <tr><td>Abrir busca e comandos</td><td><kbd>Ctrl</kbd><span class="then">+</span><kbd>K</kbd></td></tr>
+      <tr><td>Nova empresa</td><td><kbd>N</kbd></td></tr>
+      <tr><td>Focar a busca da lista</td><td><kbd>/</kbd></td></tr>
+      <tr><td>Alternar tema claro/escuro</td><td><kbd>T</kbd></td></tr>
+      <tr><td>Recolher ou expandir o menu</td><td><kbd>Ctrl</kbd><span class="then">+</span><kbd>B</kbd></td></tr>
+      <tr><td>Fechar janela ou menu aberto</td><td><kbd>Esc</kbd></td></tr>
+      <tr><td>Mostrar esta lista de atalhos</td><td><kbd>?</kbd></td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Perfil comercial do AT PROSPECT</h2></div></div>
+    <div class="stack" style="gap:10px"><p>Segmentos prioritários: shopping centers, redes de franquias, restaurantes, varejo, supermercados, construtoras, incorporadoras e escritórios de arquitetura.</p><p>Serviços a apresentar: projetos elétricos, projetos de comunicação e infraestrutura, compatibilização e documentação técnica, conforme o escopo real do AT PROSPECT.</p></div>
+  </div>
+
+  <div class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Dados e backup</h2><p>Com Supabase conectado, os dados ficam compartilhados pela equipe. Sem conexão, o modo local salva somente neste navegador.</p></div></div>
+    <div class="row"><button class="btn" type="button" onclick="backup()"><svg class="ic"><use href="#i-download"/></svg>Fazer backup (.json)</button><button class="btn" type="button" onclick="exportCSV()"><svg class="ic"><use href="#i-download"/></svg>Exportar CSV</button><button class="btn danger writer-only" type="button" onclick="clearData()"><svg class="ic"><use href="#i-trash"/></svg>Apagar carteira local</button></div>
+  </div>
+
+  <div class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Fontes, pontuação e conformidade</h2></div></div>
+    <div class="stack" style="gap:10px">
+      <p>O OpenStreetMap fornece estabelecimentos mapeados, não uma lista completa de CNPJs. O Radar usa notícias públicas recentes. A pontuação é uma regra de triagem explicável, não uma probabilidade comprovada de contratação. Confirme as informações na fonte original antes da abordagem.</p>
+      <p>Cadastre apenas informações comerciais necessárias, registre a origem e a data de verificação, respeite pedidos de não contato e siga a LGPD.</p>
+    </div>
+  </div>
+
+  <div class="panel dev-only dev-card" style="margin-top:16px" id="dbSettingsPanel">
+    <div class="panel-head"><div><h2><span class="dev-tag"><svg class="ic"><use href="#i-code"/></svg>Desenvolvedor</span> Banco compartilhado e autenticação</h2><p>A URL e a chave pública do projeto Supabase. A chave secreta (service_role) nunca deve entrar no aplicativo.</p></div><span class="cloud-chip local" id="dbStatusChip">Não conectado</span></div>
+    <div class="formgrid">
+      <div class="formfield"><label for="settingsSbUrl">URL do projeto Supabase</label><input id="settingsSbUrl" placeholder="https://seu-projeto.supabase.co"/></div>
+      <div class="formfield"><label for="settingsSbKey">Chave pública (publishable / anon)</label><input id="settingsSbKey" placeholder="sb_publishable_... ou eyJ..."/></div>
+      <div class="formfield full row"><button class="btn primary" type="button" onclick="saveSupabaseSettings()">Salvar conexão do banco</button><button class="btn" type="button" onclick="migrateLocalToCloud()">Enviar carteira local para a nuvem</button><button class="btn" type="button" onclick="signOutBfs()">Sair da conta</button></div>
+    </div>
+    <p class="hint" style="margin-top:12px">Execute o arquivo <b>supabase_schema.sql</b> uma vez no SQL Editor. Para distribuir a conexão a todos de uma vez, preencha <b>config.js</b> e publique. Em Authentication → URL Configuration, defina o endereço de produção como Site URL e Redirect URL.</p>
+  </div>
+</section>
+
+<!-- ============ AJUDA ============ -->
+<section id="page-help" class="page hidden" aria-labelledby="helpTitle">
+  <div class="page-head">
+    <div><h1 id="helpTitle">Central de ajuda</h1><p class="page-sub">Como cada ferramenta do AT PROSPECT funciona.</p></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><div><h2>Ferramentas</h2><p>Toque em uma ferramenta para abrir o guia dela e ir direto para a tela.</p></div></div>
+    <div class="help-grid" id="helpToolGrid">
+      <button class="tool-card" type="button" data-help-go="dashboard"><svg class="ic"><use href="#i-home"/></svg><b>Visão geral</b><p>Seu dia em um relance: retornos, números e prioridades.</p></button>
+      <button class="tool-card" type="button" data-help-go="search"><svg class="ic"><use href="#i-search"/></svg><b>Pesquisar empresas</b><p>Encontre empresas por cidade e segmento em mapas públicos.</p></button>
+      <button class="tool-card" type="button" data-help-go="radar"><svg class="ic"><use href="#i-radar"/></svg><b>Radar</b><p>Notícias recentes que indicam obras e expansões.</p></button>
+      <button class="tool-card" type="button" data-help-go="linkedin"><svg class="ic"><use href="#i-user"/></svg><b>Decisores</b><p>Cadastre contatos profissionais e acompanhe o relacionamento.</p></button>
+      <button class="tool-card" type="button" data-help-go="leads"><svg class="ic"><use href="#i-building"/></svg><b>Empresas</b><p>Sua carteira: busque, filtre e atualize cada registro.</p></button>
+      <button class="tool-card" type="button" data-help-go="pipeline"><svg class="ic"><use href="#i-kanban"/></svg><b>Funil comercial</b><p>Acompanhe cada oportunidade por etapa.</p></button>
+      <button class="tool-card" type="button" data-help-go="chat"><svg class="ic"><use href="#i-chat"/></svg><b>Chat da equipe</b><p>Converse com colegas individualmente ou em grupo.</p></button>
+      <button class="tool-card" type="button" data-help-go="announcements"><svg class="ic"><use href="#i-megaphone"/></svg><b>Avisos</b><p>Comunicados oficiais da empresa.</p></button>
+      <button class="tool-card" type="button" data-help-go="assistant"><svg class="ic"><use href="#i-sparkles"/></svg><b>Assistente AT</b><p>Tire dúvidas e prepare tarefas com IA.</p></button>
+      <button class="tool-card" type="button" data-help-go="reports"><svg class="ic"><use href="#i-chart"/></svg><b>Relatórios</b><p>Números e desempenho da carteira.</p></button>
+      <button class="tool-card" type="button" data-help-go="import"><svg class="ic"><use href="#i-swap"/></svg><b>Importar/exportar</b><p>Traga planilhas e faça backup dos dados.</p></button>
+      <button class="tool-card" type="button" data-help-go="profiles"><svg class="ic"><use href="#i-users"/></svg><b>Equipe e acessos</b><p>Quem está na equipe e o que cada um pode fazer.</p></button>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <div class="panel-head"><div><h2>Perguntas frequentes</h2></div></div>
+    <div class="faq">
+      <details><summary>O que é a pontuação (score) de uma empresa?</summary><div><p>É uma nota de 0 a 100 que ajuda a priorizar quem abordar primeiro, calculada a partir de dados como segmento, porte e validação do contato. Ela é uma régua de triagem, não uma previsão de contratação — sempre confirme as informações antes de uma proposta.</p></div></details>
+      <details><summary>De onde vêm as empresas da Pesquisa?</summary><div><p>De estabelecimentos mapeados publicamente no OpenStreetMap. É uma base colaborativa, não uma lista oficial de CNPJs, então ela pode estar incompleta ou desatualizada. Confirme telefone, e-mail e CNPJ na fonte oficial antes do contato.</p></div></details>
+      <details><summary>Qual é a diferença entre os papéis da equipe?</summary><div><p>Administrador gerencia tudo, inclusive usuários. Gerente acompanha indicadores e a carteira. Comercial usa o dia a dia: pesquisa, cadastra e atualiza. Consulta só visualiza, sem alterar nada. Veja a tabela completa em Equipe e acessos.</p></div></details>
+      <details><summary>Qual é a diferença entre modo local e nuvem?</summary><div><p>No modo local, os dados ficam somente neste navegador — bom para testar, mas não é compartilhado com a equipe. Conectando o Supabase (nuvem), todos entram com sua própria conta e veem a mesma carteira, com permissões por papel.</p></div></details>
+      <details><summary>Os dados dos meus clientes estão protegidos?</summary><div><p>Cadastre apenas as informações comerciais necessárias, registre a origem e a data de verificação de cada contato, respeite pedidos de não contato e siga a LGPD. Com o Supabase conectado, o acesso de cada pessoa é controlado por permissões no banco de dados.</p></div></details>
+      <details><summary>Encontrei um problema ou tenho uma sugestão. O que eu faço?</summary><div><p>Fale com o administrador do sistema na sua empresa. Ele tem acesso às configurações técnicas do AT PROSPECT e pode te ajudar ou repassar para quem mantém o aplicativo.</p></div></details>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Glossário</h2></div></div>
+    <dl class="gloss">
+      <dt>Carteira</dt><dd>O conjunto de empresas cadastradas que você e sua equipe acompanham.</dd>
+      <dt>Lead / Empresa</dt><dd>Uma empresa cadastrada, com seus dados de contato e etapa comercial.</dd>
+      <dt>Etapa</dt><dd>Em que ponto do relacionamento comercial a empresa está (ex.: contato realizado, em negociação).</dd>
+      <dt>Funil</dt><dd>A visão de todas as empresas organizadas por etapa, da esquerda (mais nova) para a direita.</dd>
+      <dt>Pontuação (score)</dt><dd>Nota de 0 a 100 usada para priorizar o atendimento.</dd>
+      <dt>Decisor</dt><dd>Uma pessoa profissional dentro de uma empresa com quem vale a pena se conectar.</dd>
+      <dt>Sinal</dt><dd>Uma notícia pública encontrada pelo Radar que pode indicar uma oportunidade.</dd>
+      <dt>Papel</dt><dd>O nível de permissão de uma conta: administrador, gerente, comercial ou consulta.</dd>
+    </dl>
+  </div>
+</section>
+</main>
+</div>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Navegação principal">
+  <button type="button" data-page="dashboard"><svg class="ic"><use href="#i-home"/></svg><span>Início</span></button>
+  <button type="button" data-page="leads"><svg class="ic"><use href="#i-building"/></svg><span>Empresas</span></button>
+  <button type="button" data-page="search"><svg class="ic"><use href="#i-search"/></svg><span>Buscar</span></button>
+  <button type="button" data-page="pipeline"><svg class="ic"><use href="#i-kanban"/></svg><span>Funil</span></button>
+  <button type="button" id="tabMoreBtn" aria-haspopup="menu" aria-expanded="false"><svg class="ic"><use href="#i-dots"/></svg><span>Mais</span></button>
+</nav>
+<div class="menu hidden" id="tabMoreMenu" role="menu" aria-label="Mais opções" style="position:fixed;right:10px;bottom:calc(var(--tab-h) + 10px + env(safe-area-inset-bottom,0px));z-index:200">
+  <button role="menuitem" type="button" data-page="radar"><svg class="ic"><use href="#i-radar"/></svg>Radar</button>
+  <button role="menuitem" type="button" data-page="linkedin"><svg class="ic"><use href="#i-user"/></svg>Decisores</button>
+  <button role="menuitem" type="button" data-page="chat"><svg class="ic"><use href="#i-chat"/></svg>Chat<span class="kbd" id="tabMoreChatBadge"></span></button>
+  <button role="menuitem" type="button" data-page="announcements"><svg class="ic"><use href="#i-megaphone"/></svg>Avisos</button>
+  <button role="menuitem" type="button" data-page="assistant"><svg class="ic"><use href="#i-sparkles"/></svg>Assistente AT</button>
+  <button role="menuitem" type="button" data-page="reports"><svg class="ic"><use href="#i-chart"/></svg>Relatórios</button>
+  <button role="menuitem" type="button" data-page="import"><svg class="ic"><use href="#i-swap"/></svg>Importar/exportar</button>
+  <button role="menuitem" type="button" data-page="profiles" class="admin-only"><svg class="ic"><use href="#i-users"/></svg>Equipe e acessos</button>
+  <button role="menuitem" type="button" data-page="settings"><svg class="ic"><use href="#i-sliders"/></svg>Configurações</button>
+  <button role="menuitem" type="button" data-page="help"><svg class="ic"><use href="#i-help"/></svg>Ajuda</button>
+</div>
+
+<!-- ======= MODAL: cadastrar/editar empresa ======= -->
+<div class="modalback hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-head"><div><h2 id="modal-title">Cadastrar empresa</h2><p>Os campos com * são obrigatórios.</p></div><button class="icon-btn" type="button" onclick="closeModal()" aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <form id="leadform">
+    <div class="modal-body">
+      <input id="editid" type="hidden"/>
+
+      <div class="form-section">
+        <h3>Dados da empresa</h3>
+        <div class="formgrid">
+          <div class="formfield full"><label for="empresa">Nome da empresa *</label><input id="empresa" required/></div>
+          <div class="formfield"><label for="segmento">Segmento</label><select id="segmento"><option>Shopping centers</option><option>Construtoras</option><option>Supermercados</option><option>Varejo</option><option>Restaurantes e franquias</option><option>Logística</option><option>Saúde</option><option>Arquitetura</option><option>Outros</option></select></div>
+          <div class="formfield"><label for="cidade">Cidade</label><input id="cidade"/></div>
+          <div class="formfield"><label for="estado">Estado (UF)</label><input id="estado" maxlength="2" style="text-transform:uppercase"/></div>
+          <div class="formfield"><label for="site">Site</label><input id="site" placeholder="https://" type="url"/></div>
+          <div class="formfield"><label for="cnpj">CNPJ (opcional)</label><input id="cnpj" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00"/></div>
+          <div class="formfield"><label for="unidades">Quantidade de unidades (opcional)</label><input id="unidades" min="1" placeholder="Ex.: 12" type="number"/></div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Contato</h3>
+        <div class="formgrid">
+          <div class="formfield"><label for="telefone">Telefone comercial</label><input id="telefone" placeholder="(00) 0000-0000" type="tel"/></div>
+          <div class="formfield"><label for="whatsapp">WhatsApp público</label><input id="whatsapp" placeholder="55 + DDD + número" type="tel"/></div>
+          <div class="formfield"><label for="email">E-mail comercial</label><input id="email" type="email"/></div>
+          <div class="formfield"><label for="contato">Responsável / setor</label><input id="contato" placeholder="Ex.: setor de expansão"/></div>
+          <div class="formfield"><label for="validacaoContato">Validação dos contatos</label><select id="validacaoContato"><option>Pendente de validação</option><option>Confirmado em fonte pública</option><option>Não confirmado</option></select></div>
+          <div class="formfield"><label for="dataVerificacao">Data da última verificação</label><input id="dataVerificacao" type="date"/></div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Comercial e prioridade</h3>
+        <div class="formgrid">
+          <div class="formfield"><label for="score">Prioridade (0–100)</label><div class="row" style="gap:8px"><input id="score" max="100" min="0" type="number" value="60" style="flex:1"/><button class="btn small" id="scoreAutoBtn" onclick="scoreLeadNow()" type="button">Calcular</button></div><span class="hint">Score de triagem explicável; não é probabilidade de contratação.</span></div>
+          <div class="formfield"><label for="status">Etapa</label><select id="status"><option>Nova oportunidade</option><option>Contato realizado</option><option>Em negociação</option><option>Proposta enviada</option><option>Cliente convertido</option><option>Sem interesse</option></select></div>
+          <div class="formfield"><label for="fonte">Fonte do lead</label><input id="fonte" placeholder="Site oficial, notícia, indicação..."/></div>
+          <div class="formfield"><label for="responsavelInterno">Responsável comercial</label><input id="responsavelInterno" placeholder="Nome do colaborador"/></div>
+          <div class="formfield"><label for="proximaAcao">Próxima ação</label><input id="proximaAcao" placeholder="Ex.: ligar para expansão"/></div>
+          <div class="formfield"><label for="dataRetorno">Data do retorno</label><input id="dataRetorno" type="date"/></div>
+          <div class="formfield full"><label for="oportunidade">Oportunidade / motivo da prospecção</label><textarea id="oportunidade" rows="2"></textarea></div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Atividade e histórico</h3>
+        <div class="formgrid">
+          <div class="formfield full"><label>Histórico anterior</label><div class="history-preview" id="leadHistoryPreview">Nenhuma atividade registrada para este lead.</div></div>
+          <div class="formfield full"><label for="registroAtividade">Registrar atividade ou observação do contato</label><textarea id="registroAtividade" rows="2" placeholder="Ex.: ligação realizada, pediu apresentação institucional, retornar na sexta..."></textarea></div>
+          <div class="formfield full"><label for="observacoes">Observações e validação do contato</label><textarea id="observacoes" rows="2" placeholder="Anote a data da verificação e a fonte pública do contato."></textarea></div>
+        </div>
+      </div>
+    </div>
+    <div class="modalfoot"><span class="grow" id="leadFormHint"></span><button class="btn" type="button" onclick="closeModal()">Cancelar</button><button class="btn primary" type="submit">Salvar empresa</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- ======= MODAL: visualizar empresa ======= -->
+<div class="modalback hidden" id="viewModal" role="dialog" aria-modal="true" aria-labelledby="viewLeadTitle">
+  <div class="modal">
+    <div class="modal-head"><h2 id="viewLeadTitle">Visualizar empresa</h2><button class="icon-btn" type="button" onclick="closeViewLead()" aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body" id="viewLeadContent"></div>
+    <div class="modalfoot"><button class="btn" type="button" onclick="closeViewLead()">Fechar</button></div>
+  </div>
+</div>
+
+<!-- ======= MODAL: confirmação ======= -->
+<div class="modalback hidden" id="atConfirmModal" role="alertdialog" aria-modal="true" aria-labelledby="atConfirmTitle">
+  <div class="modal sm">
+    <div class="modal-head"><h2 id="atConfirmTitle">Confirmar</h2></div>
+    <div class="modal-body"><p class="confirm-msg" id="atConfirmMsg"></p></div>
+    <div class="modalfoot"><button class="btn" type="button" id="atConfirmCancel">Cancelar</button><button class="btn danger" type="button" id="atConfirmOk">Confirmar</button></div>
+  </div>
+</div>
+
+<!-- ======= PALETA DE COMANDOS (Ctrl+K) ======= -->
+<div class="pal-back hidden" id="paletteBack" role="dialog" aria-modal="true" aria-label="Buscar e comandos">
+  <div class="pal">
+    <div class="pal-input"><svg class="ic"><use href="#i-search"/></svg><input id="paletteInput" type="text" placeholder="Buscar empresas, telas e comandos…" autocomplete="off" aria-label="Buscar"/><button class="iconbtn" type="button" id="paletteClose" aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="pal-list" id="paletteList"></div>
+    <div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> selecionar</span><span><kbd>Esc</kbd> fechar</span></div>
+  </div>
+</div>
+
+<!-- ======= GAVETA DE AJUDA CONTEXTUAL ======= -->
+<div class="drawer-back hidden" id="helpDrawerBack" role="dialog" aria-modal="true" aria-labelledby="helpDrawerTitle">
+  <aside class="drawer">
+    <header><div><h2 id="helpDrawerTitle">Ajuda</h2><p id="helpDrawerSub"></p></div><button class="icon-btn" type="button" id="helpDrawerClose" aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button></header>
+    <div class="drawer-body" id="helpDrawerBody"></div>
+    <footer><button class="btn" type="button" onclick="go('help')">Central de ajuda completa</button></footer>
+  </aside>
+</div>
+
+<!-- ======= ATALHOS DE TECLADO ======= -->
+<div class="modalback hidden" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+  <div class="modal sm">
+    <div class="modal-head"><h2 id="shortcutsTitle">Atalhos de teclado</h2><button class="icon-btn" type="button" id="shortcutsClose" aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+    <div class="modal-body"><table class="shortcut-table"><tbody>
+      <tr><td>Abrir busca e comandos</td><td><kbd>Ctrl</kbd><span class="then">+</span><kbd>K</kbd></td></tr>
+      <tr><td>Nova empresa</td><td><kbd>N</kbd></td></tr>
+      <tr><td>Focar a busca da lista</td><td><kbd>/</kbd></td></tr>
+      <tr><td>Alternar tema claro/escuro</td><td><kbd>T</kbd></td></tr>
+      <tr><td>Recolher ou expandir o menu</td><td><kbd>Ctrl</kbd><span class="then">+</span><kbd>B</kbd></td></tr>
+      <tr><td>Fechar janela ou menu aberto</td><td><kbd>Esc</kbd></td></tr>
+      <tr><td>Mostrar esta lista</td><td><kbd>?</kbd></td></tr>
+    </tbody></table></div>
+  </div>
+</div>
+
+<!-- ======= TOUR GUIADO ======= -->
+<div class="tour-back hidden" id="tourBack"><div class="tour-dim"></div><div class="tour-spot none" id="tourSpot"></div><div class="tour-pop" id="tourPop"><h3 id="tourPopTitle"></h3><p id="tourPopText"></p><div class="tour-nav"><div class="dots" id="tourDots"></div><button class="btn small ghost" type="button" id="tourSkip">Pular</button><button class="btn small" type="button" id="tourPrev">Voltar</button><button class="btn small primary" type="button" id="tourNext">Avançar</button></div></div></div>
+
+<!-- ======= AVISOS RÁPIDOS (toasts) ======= -->
+<div id="atToasts" aria-live="polite" aria-atomic="false"></div>
+
+<!-- ======= INSTALAR COMO APLICATIVO (PWA) ======= -->
+<div id="bfsPwaInstall"><svg class="ic lg" style="color:var(--brand-text);flex:none"><use href="#i-download"/></svg><div class="grow"><b>Instale o AT PROSPECT</b><div id="bfsPwaHelp">Acesse mais rápido, direto da tela inicial.</div></div><button class="btn primary small" id="bfsPwaInstallBtn" type="button">Instalar</button><button class="iconbtn" id="bfsPwaClose" type="button" aria-label="Fechar"><svg class="ic"><use href="#i-x"/></svg></button></div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="/at-core.js"></script>
+<script src="/at-crm.js"></script>
+<script src="/at-assistant.js"></script>
+<script src="/at-pwa.js"></script>
+<script src="/chat-v7.js"></script>
+<script src="/chat-v8.js"></script>
+<script src="/export-v7.js"></script>
+<script src="/at-app.js"></script>
+</body>
+</html>
